@@ -1,0 +1,26 @@
+{
+  "name": "9weeksolana",
+  "version": "1.0.0",
+  "description": "РО3: DeFi на Solana — интеграция реальных протоколов экосистемы (Jupiter Aggregator, Pyth/SOL/USDC, Surfpool)",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "web": "tsx src/server.ts",
+    "start": "tsx src/index.ts",
+    "quote": "tsx src/quote.ts",
+    "test": "node --test --import tsx tests/defi.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@solana-program/system": "^0.16.0",
+    "@solana/kit": "^8.3.0",
+    "@solana/kit-plugin-rpc": "^0.19.0",
+    "@solana/kit-plugin-signer": "^0.19.0"
+  },
+  "devDependencies": {
+    "@solana/surfpool": "^1.6.1",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
