@@ -1,7 +1,19 @@
+# Node
 node_modules
+dist
+app/dist
+app/src/idl.json
+
+# Секреты и ключи (не коммитить!)
+.env
+.env.*
+*-keypair.json
+id.json
+
+# Solana / Anchor / Rust
 target
 .anchor
 test-ledger
+
+# OS
 .DS_Store
-app/dist
-app/src/idl.json
