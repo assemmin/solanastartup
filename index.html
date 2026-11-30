@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KassaRail — B2B Cross-Border Stablecoin Payments & RWA Treasury</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">KR</div>
+        <div>
+          <div class="brand-name">KassaRail</div>
+          <div class="brand-sub">B2B Stablecoin & RWA Treasury</div>
+        </div>
+      </div>
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-tab="overview">Обзор</button>
+        <button class="nav-btn" data-tab="simulator">Симулятор CFO</button>
+        <button class="nav-btn" data-tab="architecture">Архитектура & Код</button>
+        <button class="nav-btn" data-tab="economics">Юнит-экономика</button>
+        <button class="nav-btn" data-tab="roadmap">Комплаенс & Запуск</button>
+      </nav>
+      <div class="network-pill">
+        <span class="dot-live"></span>
+        <span>Base Mainnet · USDC / krTBILL</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="hero">
+        <div class="badge">Продуктовая спецификация · RWA + Stablecoins + Payments</div>
+        <h1>Трансграничные B2B-платежи за <span>секунды</span> с доходностью US T-Bills на остаток</h1>
+        <p class="hero-desc">
+          <strong>KassaRail</strong> решает две главные проблемы импортеров, экспортеров и IT-компаний:
+          дорогие и медленные SWIFT-переводы (2–5 дней, 2–4% комиссий) и «мертвый» оборотный капитал на счетах.
+          Средства хранятся в токенизированных казначейских облигациях США (<strong>ERC-4626 RWA</strong>) под ~4.5% APY
+          и мгновенно выкупаются в <strong>USDC/EURC</strong> в момент оплаты инвойса.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="switchTab('simulator')">Открыть Симулятор CFO →</button>
+          <button class="btn-secondary" onclick="switchTab('architecture')">Смотреть архитектуру</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Скорость расчета</div>
+          <div class="kpi-value">&lt; 15 сек</div>
+          <div class="kpi-sub">вместо 2–5 дней через SWIFT</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Стоимость перевода + FX</div>
+          <div class="kpi-value">0.25–0.6%</div>
+          <div class="kpi-sub">вместо 2–5% у банков-корреспондентов</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Доходность на остаток</div>
+          <div class="kpi-value">~4.15% APY</div>
+          <div class="kpi-sub">чистыми клиенту (US T-Bills RWA)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Мгновенная ликвидность</div>
+          <div class="kpi-value">T+0 (15%)</div>
+          <div class="kpi-sub">ончейн-буфер USDC в Vault</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Сравнение: Классический банк (SWIFT) vs KassaRail</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Параметр</th>
+                <th>Банковский SWIFT</th>
+                <th>Обычный крипто-кошелек</th>
+                <th class="highlight-col">KassaRail (B2B + RWA)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Время доставки средств</td>
+                <td>2–5 рабочих дней</td>
+                <td>~10 секунд</td>
+                <td class="highlight-col"><strong>~10 секунд (T+0) + SEPA/Local</strong></td>
+              </tr>
+              <tr>
+                <td>Комиссия + FX-спред</td>
+                <td>2.0% – 5.0%</td>
+                <td>0.1% + риск P2P/OTC</td>
+                <td class="highlight-col"><strong>0.25% – 0.60% прозрачно</strong></td>
+              </tr>
+              <tr>
+                <td>Доходность на остаток (Idle Cash)</td>
+                <td>0% (расчетный счет)</td>
+                <td>0% (простой USDC/USDT)</td>
+                <td class="highlight-col"><strong>~4.15% APY (krTBILL RWA)</strong></td>
+              </tr>
+              <tr>
+                <td>UX и безопасность</td>
+                <td>Клиент-банк + токен</td>
+                <td>Сид-фраза, нужен ETH на газ</td>
+                <td class="highlight-col"><strong>Safe Multisig + Passkey, газ в USDC</strong></td>
+              </tr>
+              <tr>
+                <td>Комплаенс и бухгалтерия</td>
+                <td>Валютный контроль</td>
+                <td>Нет закрывающих документов</td>
+                <td class="highlight-col"><strong>KYB, KYT, Travel Rule, PDF-акты</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE CFO SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Интерактивный дашборд CFO (Live-симулятор)</h2>
+          <p>Протестируйте механику: баланс автоматически приносит доход в RWA, а при оплате инвойса мгновенно выкупается из буфера.</p>
+        </div>
+        <button class="btn-secondary btn-sm" id="btnSimulateDay">+1 месяц доходности RWA</button>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Left column: Treasury State & Payment Form -->
+        <div class="sim-col">
+          <div class="card treasury-card">
+            <div class="card-header-row">
+              <h3>Корпоративное казначейство</h3>
+              <span class="pill-green">KYB Verified · Base Safe</span>
+            </div>
+            <div class="balance-main">
+              <div class="balance-label">Общий баланс компании</div>
+              <div class="balance-amount" id="totalBalance">$500,000.00</div>
+            </div>
+            <div class="balance-split">
+              <div class="split-box">
+                <div class="split-title">RWA Treasury (krTBILL · 4.15% APY)</div>
+                <div class="split-val" id="rwaBalance">$425,000.00</div>
+                <div class="split-note">85% в US T-Bills (SPV Custodian)</div>
+              </div>
+              <div class="split-box">
+                <div class="split-title">USDC Liquidity Buffer (T+0)</div>
+                <div class="split-val" id="bufferBalance">$75,000.00</div>
+                <div class="split-note">15% для мгновенных выплат</div>
+              </div>
+            </div>
+            <div class="yield-earned">
+              <span>Накопленный доход от RWA:</span>
+              <strong id="yieldEarned">+$1,470.00</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Оплатить зарубежный инвойс</h3>
+            <form id="invoiceForm" class="form-stack">
+              <div class="form-row">
+                <label>Получатель (Контрагент)</label>
+                <input type="text" id="recipientInput" value="Shenzhen MicroTech Ltd" required />
+              </div>
+              <div class="form-grid-2">
+                <div class="form-row">
+                  <label>Сумма инвойса ($ USD)</label>
+                  <input type="number" id="amountInput" value="45000" min="100" max="450000" step="100" required />
+                </div>
+                <div class="form-row">
+                  <label>Коридор / Валюта выплаты</label>
+                  <select id="corridorSelect">
+                    <option value="EUR (SEPA Instant) · 0.30%">ЕС — EUR (SEPA Instant) · 0.30%</option>
+                    <option value="USD (USDC Direct) · 0.10%">США / Глобал — USDC Direct · 0.10%</option>
+                    <option value="CNH (Offshore Yuan) · 0.45%">Китай — CNH (Local Rail) · 0.45%</option>
+                    <option value="AED (UAE Bank) · 0.35%">ОАЭ — AED (Local Rail) · 0.35%</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-summary" id="feePreview">
+                Комиссия протокола + FX: <strong>$135.00</strong> · Экономия vs SWIFT: <strong>~$1,215.00</strong>
+              </div>
+              <button type="submit" class="btn-primary full-width" id="btnPayInvoice">
+                Подписать (Safe Multisig) и оплатить инвойс
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right column: Execution Log & History -->
+        <div class="sim-col">
+          <div class="card log-card">
+            <div class="card-header-row">
+              <h3>On-Chain & Compliance Execution Log</h3>
+              <span class="mono-tag">ERC-4337 + ERC-4626</span>
+            </div>
+            <div class="exec-log" id="execLog">
+              <div class="log-empty">Нажмите «Подписать и оплатить инвойс», чтобы увидеть пошаговое исполнение транзакции (KYT → Safe → Vault Redeem → Router → Off-Ramp).</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>История платежей</h3>
+            <div class="tx-list" id="txHistory">
+              <div class="tx-item">
+                <div>
+                  <div class="tx-title">AWS EMEA SARL · INV-2026-089</div>
+                  <div class="tx-meta">EUR (SEPA) · KYT Passed · Hash: 0x9a4f...e12b</div>
+                </div>
+                <div class="tx-right">
+                  <div class="tx-amt">-$12,400.00</div>
+                  <div class="tx-status">Settled (9s)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ARCHITECTURE & SMART CONTRACTS -->
+    <section id="tab-architecture" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Архитектура системы и смарт-контракты</h2>
+          <p>Взаимодействие Off-Chain комплаенса, ERC-4337 смарт-аккаунтов, RWA Vault (ERC-4626) и платежного роутера.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Поток данных (On-Chain + Off-Chain)</h3>
+        <div class="arch-diagram">
+          <div class="arch-layer">
+            <div class="arch-title">1. Клиентский слой и Комплаенс (Off-Chain)</div>
+            <div class="arch-boxes">
+              <div class="arch-box"><strong>Web App / ERP API</strong><span>Инвойсы, роли CFO/Бухгалтер</span></div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-box"><strong>KYB & KYT Engine</strong><span>Sumsub + Chainalysis / TRM</span></div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-box"><strong>Travel Rule</strong><span>Notabene протокол</span></div>
+            </div>
+          </div>
+          <div class="arch-down">↓ Подписанная UserOperation + Compliance Proof</div>
+          <div class="arch-layer highlight-layer">
+            <div class="arch-title">2. Settlement-слой (Base L2 / EVM)</div>
+            <div class="arch-boxes">
+              <div class="arch-box"><strong>Safe + ERC-4337</strong><span>Мультиподпись, Paymaster (газ в USDC)</span></div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-box"><strong>CrossBorderRouter</strong><span>Атомарный свит, fee, invoiceHash</span></div>
+              <div class="arch-arrow">⇄</div>
+              <div class="arch-box"><strong>TreasuryVault (ERC-4626)</strong><span>15% USDC Buffer + 85% T-Bills SPV</span></div>
+            </div>
+          </div>
+          <div class="arch-down">↓ USDC / EURC на адрес ликвидности</div>
+          <div class="arch-layer">
+            <div class="arch-title">3. Фиатные рельсы (Off-Ramp Partners)</div>
+            <div class="arch-boxes">
+              <div class="arch-box"><strong>FX Liquidity Router</strong><span>Конвертация USDC → EUR / AED / CNH</span></div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-box"><strong>Licensed EMI / PSP</strong><span>SEPA Instant / FPS / Локальный банк</span></div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-box"><strong>Закрывающие документы</strong><span>PDF-квитанция + 1C/Xero экспорт</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h3>Ключевые смарт-контракты (Solidity)</h3>
+          <div class="code-tabs">
+            <button class="code-tab active" data-code="vault">TreasuryVault.sol</button>
+            <button class="code-tab" data-code="router">CrossBorderRouter.sol</button>
+          </div>
+        </div>
+        <pre class="code-block" id="codeDisplay"><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol";
+
+interface IComplianceRegistry {
+    function isVerified(address account) external view returns (bool);
+}
+
+/// @title KassaRail RWA Treasury Vault (ERC-4626 + KYB Allowlist)
+contract TreasuryVault is ERC4626 {
+    IComplianceRegistry public immutable registry;
+    uint256 public constant BUFFER_BPS = 1500; // 15% T+0 USDC Liquidity Buffer
+
+    error NotKYBVerified(address user);
+
+    constructor(
+        IERC20 _usdc,
+        IComplianceRegistry _registry
+    ) ERC4626(_usdc) ERC20("KassaRail T-Bill Share", "krTBILL") {
+        registry = _registry;
+    }
+
+    modifier onlyVerified(address account) {
+        if (!registry.isVerified(account)) revert NotKYBVerified(account);
+        _;
+    }
+
+    function deposit(uint256 assets, address receiver)
+        public override onlyVerified(msg.sender) onlyVerified(receiver)
+        returns (uint256)
+    {
+        return super.deposit(assets, receiver);
+    }
+
+    function redeem(uint256 shares, address receiver, address owner)
+        public override onlyVerified(receiver)
+        returns (uint256)
+    {
+        // Мгновенный вывод T+0 из ончейн-буфера USDC
+        return super.redeem(shares, receiver, owner);
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- TAB 4: UNIT ECONOMICS -->
+    <section id="tab-economics" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Калькулятор юнит-экономики</h2>
+          <p>Рассчитайте выгоду для корпоративного клиента и выручку платформы KassaRail в зависимости от оборота.</p>
+        </div>
+      </div>
+
+      <div class="econ-grid">
+        <div class="card">
+          <h3>Параметры клиента</h3>
+          <div class="slider-group">
+            <div class="slider-head">
+              <label>Месячный объем cross-border платежей</label>
+              <strong id="volVal">$500,000</strong>
+            </div>
+            <input type="range" id="volSlider" min="50000" max="5000000" step="50000" value="500000" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head">
+              <label>Средний остаток на счете (Idle Cash)</label>
+              <strong id="idleVal">$300,000</strong>
+            </div>
+            <input type="range" id="idleSlider" min="50000" max="3000000" step="50000" value="300000" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head">
+              <label>Комиссия банка (SWIFT + FX спред)</label>
+              <strong id="bankFeeVal">2.5%</strong>
+            </div>
+            <input type="range" id="bankFeeSlider" min="1.0" max="5.0" step="0.1" value="2.5" />
+          </div>
+        </div>
+
+        <div class="card econ-results">
+          <h3>Годовой эффект (12 месяцев)</h3>
+          <div class="econ-row">
+            <span>Экономия клиента на комиссиях и FX:</span>
+            <strong class="text-green" id="clientSavings">+$126,000 / год</strong>
+          </div>
+          <div class="econ-row">
+            <span>Доход клиента от RWA T-Bills (4.15% APY):</span>
+            <strong class="text-green" id="clientYield">+$12,450 / год</strong>
+          </div>
+          <div class="econ-divider"></div>
+          <div class="econ-row">
+            <span>Выручка KassaRail (0.40% платежи + 0.35% AUM):</span>
+            <strong class="text-cyan" id="platformRev">$25,050 / год</strong>
+          </div>
+          <div class="econ-note">
+            При подключении 50 B2B-клиентов такого профиля ARR платформы составляет <strong id="arr50">$1,252,500</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: COMPLIANCE & ROADMAP -->
+    <section id="tab-roadmap" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Юридическая модель, риски и запуск MVP за 12 недель</h2>
+          <p>Практический план вывода продукта в продакшен без многолетней задержки на собственные банковские лицензии.</p>
+        </div>
+      </div>
+
+      <div class="cards-2">
+        <div class="card">
+          <h3>Правовая архитектура и риски</h3>
+          <ul class="clean-list">
+            <li><strong>Bankruptcy-Remote SPV:</strong> Базовые US T-Bills хранятся у регулируемого кастодиана отдельно от баланса компании KassaRail.</li>
+            <li><strong>BaaS / Licensed Partner:</strong> Вместо получения лицензий EMI/MSB в каждой стране на старте подключаются лицензированные локальные партнеры в 1–2 коридорах.</li>
+            <li><strong>Защита от разрыва ликвидности (T+0 vs T+1):</strong> 15% буфера в чистом USDC внутри `TreasuryVault` + кредитная линия под залог RWA.</li>
+            <li><strong>Санкционный контроль:</strong> Pre-transaction KYT-скрининг до отправки в мемпул + `ComplianceRegistry` allowlist.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Дорожная карта запуска (12 недель)</h3>
+          <div class="roadmap-steps">
+            <div class="rm-step">
+              <div class="rm-week">Недели 1–4</div>
+              <div><strong>Архитектура и партнерства:</strong> Выбор 1 коридора, интеграция Sumsub/TRM Labs, договор с фиатным провайдером и RWA-эмитентом.</div>
+            </div>
+            <div class="rm-step">
+              <div class="rm-week">Недели 5–8</div>
+              <div><strong>Core-разработка:</strong> Контракты `TreasuryVault` и `CrossBorderRouter` на Base, Safe + ERC-4337 Paymaster, кабинет CFO.</div>
+            </div>
+            <div class="rm-step">
+              <div class="rm-week">Недели 9–10</div>
+              <div><strong>Аудит и тестнет:</strong> Два независимых аудита смарт-контрактов, тестирование буфера ликвидности.</div>
+            </div>
+            <div class="rm-step">
+              <div class="rm-week">Недели 11–12</div>
+              <div><strong>Mainnet Пилот:</strong> Запуск в Base Mainnet с лимитами (TVL caps) для 3–5 дизайн-партнеров.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
