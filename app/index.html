@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Касса на Solana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Один платёж, четыре программы</h1>
+      <p>Оплатите в SOL, получите токены-награды и чек в блокчейне. Всё это одна транзакция: если любой шаг не сработает, откатится весь платёж.</p>
+    </header>
+
+    <section class="desk">
+      <div class="panel">
+        <button id="connect" class="primary">Подключить Phantom</button>
+        <p id="wallet" class="wallet" hidden></p>
+
+        <form id="setup" hidden>
+          <h2>Первый запуск</h2>
+          <p class="hint">Касса ещё не настроена. Это нужно сделать один раз.</p>
+          <label>Комиссия за платёж, SOL
+            <input id="fee-input" type="number" step="0.01" min="0" value="0.1" />
+          </label>
+          <label>Награда, токенов
+            <input id="reward-input" type="number" step="1" min="1" value="100" />
+          </label>
+          <label>Адрес казны
+            <input id="treasury-input" type="text" spellcheck="false" />
+          </label>
+          <button id="setup-btn" class="primary" type="submit">Настроить кассу</button>
+        </form>
+
+        <form id="pay-form" hidden>
+          <h2>Оплата</h2>
+          <p id="price" class="hint"></p>
+          <label>Комментарий к заказу
+            <input id="note" type="text" maxlength="100" placeholder="Например, заказ 42" />
+          </label>
+          <button id="pay-btn" class="primary" type="submit">Оплатить</button>
+          <p id="balances" class="hint"></p>
+        </form>
+
+        <button id="airdrop" class="quiet" hidden>Получить 2 тестовых SOL</button>
+        <p id="status" class="status" role="status"></p>
+      </div>
+
+      <aside id="tape" class="tape" aria-live="polite"></aside>
+    </section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
