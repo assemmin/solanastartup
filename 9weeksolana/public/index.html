@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>9weeksolana — DeFi на Solana (РО3)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-purple"></div>
+  <div class="bg-glow bg-glow-green"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>9weeksolana</h1>
+        <p class="subtitle">РО3 · DeFi на Solana (Jupiter Aggregator + Surfpool Mainnet Fork)</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="network-badge" class="badge badge-loading">Подключение к Surfpool...</span>
+      <button id="connect-wallet-btn" class="btn btn-secondary" type="button">
+        Подключить Phantom / Wallet
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid-two">
+      <!-- Left: Swap & Simulation Card -->
+      <article class="card swap-card">
+        <div class="card-header">
+          <div>
+            <h2>Jupiter DeFi Swap</h2>
+            <p class="muted">Агрегация реальной ликвидности Solana и безопасная симуляция</p>
+          </div>
+          <div class="slippage-group" role="group" aria-label="Slippage">
+            <span class="muted small">Slippage:</span>
+            <button type="button" class="chip active" data-bps="50">0.5%</button>
+            <button type="button" class="chip" data-bps="100">1.0%</button>
+            <button type="button" class="chip" data-bps="300">3.0%</button>
+          </div>
+        </div>
+
+        <div class="swap-box">
+          <div class="swap-row-head">
+            <span>Отдаёте</span>
+            <span id="input-balance-hint" class="muted small">Баланс: —</span>
+          </div>
+          <div class="swap-input-row">
+            <input
+              id="amount-input"
+              type="number"
+              min="0.0001"
+              step="any"
+              value="0.1"
+              aria-label="Сумма обмена"
+            />
+            <span id="input-token-pill" class="token-pill token-sol">SOL</span>
+          </div>
+        </div>
+
+        <div class="flip-wrap">
+          <button id="flip-btn" class="flip-btn" type="button" title="Поменять направление">
+            ⇅
+          </button>
+        </div>
+
+        <div class="swap-box">
+          <div class="swap-row-head">
+            <span>Получаете (оценка Jupiter)</span>
+            <span id="output-balance-hint" class="muted small">Баланс: —</span>
+          </div>
+          <div class="swap-input-row">
+            <input
+              id="output-preview"
+              type="text"
+              readonly
+              value="—"
+              aria-label="Ожидаемый результат"
+            />
+            <span id="output-token-pill" class="token-pill token-usdc">USDC</span>
+          </div>
+        </div>
+
+        <div class="quote-details">
+          <div class="detail-row">
+            <span class="muted">Минимум к получению</span>
+            <strong id="min-received">—</strong>
+          </div>
+          <div class="detail-row">
+            <span class="muted">Price Impact</span>
+            <strong id="price-impact">—</strong>
+          </div>
+          <div class="detail-row route-row">
+            <span class="muted">Маршрут DEX</span>
+            <div id="route-chips" class="route-chips">
+              <span class="muted">Загрузка маршрута...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button id="refresh-quote-btn" class="btn btn-secondary" type="button">
+            Обновить котировку
+          </button>
+          <button id="simulate-btn" class="btn btn-primary" type="button">
+            Симулировать своп в Surfpool
+          </button>
+        </div>
+
+        <div id="error-banner" class="error-banner hidden"></div>
+      </article>
+
+      <!-- Right: Wallet + Simulation Output -->
+      <div class="stack">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Кошелёк и балансы</h2>
+              <p id="wallet-mode-label" class="muted small">Режим: тестовый кошелёк Surfpool</p>
+            </div>
+            <button id="faucet-usdc-btn" class="btn btn-accent" type="button">
+              +100 USDC (Faucet)
+            </button>
+          </div>
+
+          <div class="wallet-address-box">
+            <span class="muted small">Адрес:</span>
+            <code id="wallet-address">—</code>
+          </div>
+
+          <div class="balances-grid">
+            <div class="balance-tile">
+              <span class="muted small">SOL</span>
+              <strong id="sol-balance">—</strong>
+            </div>
+            <div class="balance-tile">
+              <span class="muted small">USDC</span>
+              <strong id="usdc-balance">—</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Результат симуляции транзакции</h2>
+              <p class="muted small">Выполняется локально на форке Mainnet без траты реальных средств</p>
+            </div>
+            <span id="sim-status-pill" class="badge badge-idle">Ожидание</span>
+          </div>
+
+          <div class="sim-metrics">
+            <div>
+              <span class="muted small">Compute Units</span>
+              <strong id="sim-cu">—</strong>
+            </div>
+            <div>
+              <span class="muted small">Размер транзакции</span>
+              <strong id="sim-size">—</strong>
+            </div>
+            <div>
+              <span class="muted small">Block Height</span>
+              <strong id="sim-block">—</strong>
+            </div>
+          </div>
+
+          <pre id="sim-logs" class="terminal-logs">Нажмите «Симулировать своп в Surfpool», чтобы собрать реальную транзакцию Jupiter и проверить её выполнение.</pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bottom: Protocols Section for RO3 -->
+    <section class="protocols-section">
+      <h2>Изученные DeFi-протоколы экосистемы Solana (РО3)</h2>
+      <div class="protocols-grid">
+        <div class="protocol-card">
+          <span class="proto-tag">DEX Aggregator</span>
+          <h3>Jupiter</h3>
+          <p>Маршрутизирует свопы между пулами ликвидности Solana, минимизируя проскальзывание. Интегрирован в это приложение через API v1.</p>
+        </div>
+        <div class="protocol-card">
+          <span class="proto-tag">AMM / CLMM</span>
+          <h3>Raydium &amp; Orca</h3>
+          <p>Базовые децентрализованные биржи с пулами концентрированной ликвидности, через которые Jupiter исполняет сделки.</p>
+        </div>
+        <div class="protocol-card">
+          <span class="proto-tag">Lending</span>
+          <h3>Kamino &amp; Marginfi</h3>
+          <p>Протоколы кредитования и заимствования под залог криптовалют с динамической процентной ставкой.</p>
+        </div>
+        <div class="protocol-card">
+          <span class="proto-tag">Liquid Staking</span>
+          <h3>Jito &amp; Marinade</h3>
+          <p>Протоколы ликвидного стейкинга (JitoSOL, mSOL), позволяющие получать доход от стейкинга и использовать токен в DeFi.</p>
+        </div>
+        <div class="protocol-card">
+          <span class="proto-tag">Price Oracle</span>
+          <h3>Pyth Network</h3>
+          <p>Децентрализованный оракул рыночных цен с высокой частотой обновлений для защиты лендинга и деривативов.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

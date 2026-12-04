@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10week — Solana RPC, API и Blockchain Data Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-purple"></div>
+  <div class="ambient ambient-green"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="week-pill">10week</div>
+      <div>
+        <h1>Solana RPC, API &amp; Blockchain Data</h1>
+        <p class="subtitle">Dashboard с балансами, токенами (SPL / Token-2022), транзакциями (v1 / v0) и активностью программ</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div id="network-status-pill" class="status-pill status-loading">
+        <span class="status-dot"></span>
+        <span id="network-status-text">Инициализация...</span>
+      </div>
+      <button id="connect-wallet-btn" class="btn btn-secondary" type="button">
+        Подключить кошелёк
+      </button>
+      <button id="refresh-btn" class="btn btn-primary" type="button">
+        Обновить
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Query Controls & Presets -->
+    <section class="card controls-card">
+      <form id="query-form" class="query-grid">
+        <div class="field field-address">
+          <label for="address-input">Solana-адрес (кошелёк или программа)</label>
+          <input
+            id="address-input"
+            type="text"
+            placeholder="Вставьте Base58 адрес..."
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field">
+          <label for="cluster-select">Кластер / RPC</label>
+          <select id="cluster-select">
+            <option value="demo">Demo Snapshot (Offline)</option>
+            <option value="mainnet-beta">Mainnet-Beta</option>
+            <option value="devnet">Devnet</option>
+            <option value="testnet">Testnet</option>
+            <option value="localnet">Localnet / Surfpool (8899)</option>
+            <option value="custom">Custom RPC URL</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="limit-select">Лимит транзакций</label>
+          <select id="limit-select">
+            <option value="10">10 tx</option>
+            <option value="15" selected>15 tx</option>
+            <option value="25">25 tx</option>
+            <option value="35">35 tx</option>
+          </select>
+        </div>
+
+        <div class="field field-submit">
+          <label>&nbsp;</label>
+          <button id="load-btn" class="btn btn-accent" type="submit">
+            Запросить RPC
+          </button>
+        </div>
+      </form>
+
+      <div id="custom-rpc-row" class="custom-rpc-row hidden">
+        <label for="custom-rpc-input">Custom JSON-RPC Endpoint:</label>
+        <input
+          id="custom-rpc-input"
+          type="url"
+          placeholder="https://your-rpc-provider.example.com"
+        />
+      </div>
+
+      <div class="presets-bar">
+        <span class="presets-label">Быстрые пресеты:</span>
+        <div id="presets-container" class="presets-list"></div>
+      </div>
+    </section>
+
+    <!-- Warning / Banner -->
+    <div id="warnings-box" class="warnings-box hidden"></div>
+    <div id="error-box" class="error-box hidden"></div>
+
+    <!-- Live Network Pulse -->
+    <section class="pulse-strip">
+      <div class="pulse-item">
+        <span class="pulse-label">Кластер</span>
+        <strong id="pulse-cluster">—</strong>
+      </div>
+      <div class="pulse-item">
+        <span class="pulse-label">Текущий Slot</span>
+        <strong id="pulse-slot">—</strong>
+      </div>
+      <div class="pulse-item">
+        <span class="pulse-label">Эпоха / Прогресс</span>
+        <div class="epoch-wrap">
+          <strong id="pulse-epoch">—</strong>
+          <div class="mini-progress">
+            <div id="pulse-epoch-bar" class="mini-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pulse-item">
+        <span class="pulse-label">TPS сети</span>
+        <strong id="pulse-tps">—</strong>
+      </div>
+      <div class="pulse-item">
+        <span class="pulse-label">Solana Core</span>
+        <strong id="pulse-version">—</strong>
+      </div>
+      <div class="pulse-item">
+        <span class="pulse-label">RPC Latency</span>
+        <strong id="pulse-latency">—</strong>
+      </div>
+    </section>
+
+    <!-- 4 Main KPI Cards -->
+    <section class="kpi-grid">
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">SOL Баланс</span>
+          <span id="kpi-account-type" class="tag">—</span>
+        </div>
+        <div id="kpi-sol" class="kpi-value">—</div>
+        <div id="kpi-lamports" class="kpi-sub">—</div>
+        <div id="kpi-owner" class="kpi-meta">—</div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">Токены</span>
+          <span class="tag tag-green">SPL + Token-2022</span>
+        </div>
+        <div id="kpi-tokens-nonzero" class="kpi-value">—</div>
+        <div id="kpi-tokens-total" class="kpi-sub">—</div>
+        <div id="kpi-tokens-split" class="kpi-meta">—</div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">Транзакции</span>
+          <span id="kpi-tx-success-rate" class="tag tag-purple">—</span>
+        </div>
+        <div id="kpi-tx-count" class="kpi-value">—</div>
+        <div id="kpi-tx-fees" class="kpi-sub">—</div>
+        <div id="kpi-tx-versions" class="kpi-meta">—</div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">Активность программ</span>
+          <span class="tag tag-cyan">Top-level + CPI</span>
+        </div>
+        <div id="kpi-prog-unique" class="kpi-value">—</div>
+        <div id="kpi-prog-calls" class="kpi-sub">—</div>
+        <div id="kpi-prog-top" class="kpi-meta">—</div>
+      </article>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview" type="button">Обзор</button>
+      <button class="tab-btn" data-tab="tokens" type="button">Токены</button>
+      <button class="tab-btn" data-tab="transactions" type="button">Транзакции</button>
+      <button class="tab-btn" data-tab="programs" type="button">Активность программ</button>
+      <button class="tab-btn" data-tab="rpc" type="button">RPC &amp; API Explorer</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="overview-grid">
+        <article class="card">
+          <div class="panel-head">
+            <div>
+              <h2>Распределение активности программ</h2>
+              <p class="muted">Доля вызовов (top-level + внутренние CPI) по программам</p>
+            </div>
+            <button class="btn-link" data-jump-tab="programs" type="button">Все программы →</button>
+          </div>
+          <div id="overview-programs-chart" class="bar-chart"></div>
+        </article>
+
+        <article class="card">
+          <div class="panel-head">
+            <div>
+              <h2>Compute Units и комиссии</h2>
+              <p class="muted">Потребление CU по последним транзакциям</p>
+            </div>
+            <button class="btn-link" data-jump-tab="transactions" type="button">Все tx →</button>
+          </div>
+          <div id="overview-cu-chart" class="cu-chart-wrap"></div>
+        </article>
+      </div>
+
+      <div class="overview-grid">
+        <article class="card">
+          <div class="panel-head">
+            <div>
+              <h2>Топ балансов токенов</h2>
+              <p class="muted">SPL Token и Token-2022 аккаунты владельца</p>
+            </div>
+            <button class="btn-link" data-jump-tab="tokens" type="button">Все токены →</button>
+          </div>
+          <div id="overview-tokens-list" class="compact-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="panel-head">
+            <div>
+              <h2>Последние транзакции</h2>
+              <p class="muted">Нажмите на строку для инспектора инструкций и логов</p>
+            </div>
+            <button class="btn-link" data-jump-tab="transactions" type="button">Таблица tx →</button>
+          </div>
+          <div id="overview-tx-list" class="compact-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: TOKENS -->
+    <section id="tab-tokens" class="tab-panel">
+      <article class="card">
+        <div class="panel-head wrap-head">
+          <div>
+            <h2>Токен-аккаунты (SPL Token &amp; Token-2022)</h2>
+            <p class="muted">Данные из <code>getTokenAccountsByOwner</code> по обеим программам токенов</p>
+          </div>
+          <div class="filters-row">
+            <input id="token-search" class="mini-input" type="search" placeholder="Поиск по символу / mint..." />
+            <select id="token-standard-filter" class="mini-select">
+              <option value="all">Все стандарты</option>
+              <option value="SPL Token">Только SPL Token</option>
+              <option value="Token-2022">Только Token-2022</option>
+            </select>
+            <label class="checkbox-label">
+              <input id="token-hide-zero" type="checkbox" checked />
+              <span>Скрыть нулевые</span>
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Токен</th>
+                <th>Стандарт</th>
+                <th class="num">Баланс</th>
+                <th class="num">Raw Amount</th>
+                <th class="num">Decimals</th>
+                <th>Расширения / Статус</th>
+                <th>Mint / Аккаунт</th>
+              </tr>
+            </thead>
+            <tbody id="tokens-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 3: TRANSACTIONS -->
+    <section id="tab-transactions" class="tab-panel">
+      <article class="card">
+        <div class="panel-head wrap-head">
+          <div>
+            <h2>История транзакций</h2>
+            <p class="muted">Загружено с <code>maxSupportedTransactionVersion: 1</code> (поддержка legacy, v0 и v1 SIMD-0385)</p>
+          </div>
+          <div class="filters-row">
+            <select id="tx-status-filter" class="mini-select">
+              <option value="all">Все статусы</option>
+              <option value="success">Success</option>
+              <option value="failed">Failed</option>
+            </select>
+            <select id="tx-version-filter" class="mini-select">
+              <option value="all">Все версии</option>
+              <option value="1">v1 (SIMD-0385)</option>
+              <option value="0">v0</option>
+              <option value="legacy">legacy</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Сигнатура</th>
+                <th>Версия</th>
+                <th>Статус</th>
+                <th class="num">SOL Δ</th>
+                <th>Токены Δ</th>
+                <th class="num">Комиссия</th>
+                <th class="num">Compute Units</th>
+                <th>Программы</th>
+                <th>Время</th>
+              </tr>
+            </thead>
+            <tbody id="tx-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 4: PROGRAM ACTIVITY -->
+    <section id="tab-programs" class="tab-panel">
+      <article class="card">
+        <div class="panel-head wrap-head">
+          <div>
+            <h2>Активность программ (Program Activity)</h2>
+            <p class="muted">Анализ top-level инструкций, внутренних CPI-вызовов, Compute Units и успешности по программам</p>
+          </div>
+          <div class="filters-row">
+            <select id="prog-category-filter" class="mini-select">
+              <option value="all">Все категории</option>
+              <option value="DeFi">DeFi</option>
+              <option value="Token">Token</option>
+              <option value="Core">Core</option>
+              <option value="Staking">Staking</option>
+              <option value="NFT / Meta">NFT / Meta</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Программа</th>
+                <th>Категория</th>
+                <th class="num">Всего вызовов</th>
+                <th class="num">Top / CPI</th>
+                <th class="num">Транзакций</th>
+                <th class="num">Успех</th>
+                <th class="num">Ср. CU</th>
+                <th>Инструкции</th>
+                <th>Доля</th>
+              </tr>
+            </thead>
+            <tbody id="programs-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 5: RPC & API EXPLORER -->
+    <section id="tab-rpc" class="tab-panel">
+      <div class="overview-grid">
+        <article class="card">
+          <div class="panel-head">
+            <div>
+              <h2>Телеметрия RPC-запросов</h2>
+              <p class="muted">Реальные JSON-RPC вызовы <code>@solana/kit</code> для сборки текущего дашборда</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>JSON-RPC Метод</th>
+                  <th>Описание</th>
+                  <th class="num">Время</th>
+                  <th>Статус</th>
+                </tr>
+              </thead>
+              <tbody id="rpc-telemetry-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="panel-head">
+            <div>
+              <h2>Интерактивный JSON-RPC &amp; REST API Runner</h2>
+              <p class="muted">Выполните read-only запрос к выбранному кластеру и получите готовый <code>curl</code></p>
+            </div>
+          </div>
+
+          <div class="rpc-runner">
+            <div class="rpc-runner-row">
+              <select id="rpc-method-select" class="mini-select">
+                <option value="getSlot">getSlot</option>
+                <option value="getEpochInfo">getEpochInfo</option>
+                <option value="getVersion">getVersion</option>
+                <option value="getBalance">getBalance (текущий адрес)</option>
+                <option value="getAccountInfo">getAccountInfo (текущий адрес)</option>
+                <option value="getSignaturesForAddress">getSignaturesForAddress (limit: 5)</option>
+                <option value="getRecentPerformanceSamples">getRecentPerformanceSamples (4)</option>
+              </select>
+              <button id="run-rpc-btn" class="btn btn-accent" type="button">Выполнить RPC</button>
+              <button id="copy-curl-btn" class="btn btn-secondary" type="button">Копировать cURL</button>
+            </div>
+            <pre id="rpc-curl-preview" class="code-box"></pre>
+            <pre id="rpc-result-output" class="code-box code-result">Нажмите «Выполнить RPC», чтобы увидеть ответ JSON-RPC...</pre>
+          </div>
+
+          <div class="api-endpoints-box">
+            <h3>REST API эндпоинты 10week</h3>
+            <ul class="api-list">
+              <li><code>GET /api/dashboard?address=&lt;PUBKEY&gt;&amp;cluster=mainnet-beta&amp;limit=15</code></li>
+              <li><code>GET /api/account/balance?address=&lt;PUBKEY&gt;&amp;cluster=mainnet-beta</code></li>
+              <li><code>GET /api/account/tokens?address=&lt;PUBKEY&gt;&amp;cluster=mainnet-beta</code></li>
+              <li><code>GET /api/account/transactions?address=&lt;PUBKEY&gt;&amp;cluster=mainnet-beta</code></li>
+              <li><code>GET /api/account/programs?address=&lt;PUBKEY&gt;&amp;cluster=mainnet-beta</code></li>
+              <li><code>GET /api/tx/&lt;SIGNATURE&gt;?cluster=mainnet-beta</code></li>
+              <li><code>POST /api/rpc/raw</code></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><strong>10week</strong> · Solana RPC, API и Blockchain Data Dashboard</span>
+    <span>SDK: <code>@solana/kit</code> · Transaction v1 (SIMD-0385) · SPL Token &amp; Token-2022</span>
+  </footer>
+
+  <!-- Transaction Inspector Modal -->
+  <div id="tx-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+    <div id="tx-modal-backdrop" class="modal-backdrop"></div>
+    <div class="modal-dialog card">
+      <div class="modal-head">
+        <div>
+          <h2 id="tx-modal-title">Инспектор транзакции</h2>
+          <p id="tx-modal-sig" class="muted mono small"></p>
+        </div>
+        <button id="tx-modal-close" class="btn btn-secondary" type="button">Закрыть</button>
+      </div>
+      <div id="tx-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
